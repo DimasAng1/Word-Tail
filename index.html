@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Word Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #edf3f0;
+        --surface: #ffffff;
+        --surface-2: #e2ece7;
+        --ink: #15211c;
+        --ink-soft: #476155;
+        --line: #c3d4cb;
+        --accent: #0c7a5f;
+        --accent-ink: #ffffff;
+        --accent-soft: #d3ece3;
+        --gold: #b97e04;
+        --gold-bg: #fbeec4;
+        --coral: #d9481f;
+        --coral-bg: #fbe3da;
+        --tile: #fdfdf8;
+        --tile-edge: #b9c8bf;
+        --shadow: 0 10px 30px rgba(21, 33, 28, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1512;
+          --surface: #16211c;
+          --surface-2: #1d2c25;
+          --ink: #ecf5f0;
+          --ink-soft: #9db8ab;
+          --line: #2e443a;
+          --accent: #2fbf9b;
+          --accent-ink: #06231b;
+          --accent-soft: #173b30;
+          --gold: #ffb627;
+          --gold-bg: #3a2d0c;
+          --coral: #ff7a52;
+          --coral-bg: #3d2016;
+          --tile: #22352c;
+          --tile-edge: #0a0f0d;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+      .wrap { max-width: 660px; margin: 0 auto; padding: 20px 16px 48px; }
+      h1, h2, h3 { font-family: "Bricolage Grotesque", "Public Sans", sans-serif; margin: 0; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      [hidden] { display: none !important; }
+
+      /* ---------- Start screen ---------- */
+      .masthead { text-align: center; padding: 26px 0 6px; }
+      .logo-tiles { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+      .logo-tiles span {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 26px;
+        width: 44px; height: 52px; display: grid; place-items: center;
+        background: var(--tile); border: 2px solid var(--line); border-bottom: 5px solid var(--tile-edge);
+        border-radius: 10px; color: var(--ink);
+      }
+      .logo-tiles span.tail { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .masthead h1 { font-size: clamp(38px, 9vw, 58px); font-weight: 800; letter-spacing: -.02em; line-height: 1.02; }
+      .masthead h1 em { font-style: normal; color: var(--accent); }
+      .tagline { color: var(--ink-soft); font-size: 17px; line-height: 1.5; max-width: 46ch; margin: 12px auto 0; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        box-shadow: var(--shadow); padding: 20px; margin-top: 22px;
+      }
+      .card h2 { font-size: 19px; font-weight: 700; margin-bottom: 12px; }
+      .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+      .rules li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.45; font-size: 15px; }
+      .rules .n {
+        flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; margin-top: 1px;
+        background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px;
+        display: grid; place-items: center; font-family: "IBM Plex Mono", monospace;
+      }
+      .rules b { font-weight: 700; }
+      .gold-dot { color: var(--gold); font-weight: 700; }
+      .example {
+        margin-top: 16px; background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+        font-family: "IBM Plex Mono", monospace; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere;
+      }
+      .example .hl { background: var(--gold-bg); color: var(--gold); border-radius: 4px; padding: 0 3px; font-weight: 700; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer; border-radius: 14px;
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+        padding: 12px 22px; font-size: 17px; min-height: 52px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        transition: transform .08s ease, background .15s ease;
+      }
+      .btn:active { transform: translateY(2px); }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); width: 100%; font-size: 19px; margin-top: 20px; }
+      .btn-ghost { background: var(--surface-2); color: var(--ink); font-size: 15px; padding: 10px 16px; min-height: 48px; }
+      .btn-ghost:disabled { opacity: .45; cursor: not-allowed; }
+      .btn-small { font-size: 14px; padding: 8px 14px; min-height: 44px; border-radius: 11px; }
+
+      /* ---------- Game screen ---------- */
+      .hud { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 6px; }
+      .hud .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: center; }
+      .hud .stat .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 24px; line-height: 1.1; }
+      .hud .stat .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-top: 2px; }
+      .hud .stat.combo-hot .v { color: var(--coral); }
+      .timerbar { height: 14px; background: var(--surface-2); border-radius: 99px; margin-top: 14px; overflow: hidden; border: 1px solid var(--line); }
+      .timerbar > div { height: 100%; width: 100%; background: var(--accent); border-radius: 99px; transition: width .1s linear; }
+      .timerbar.low > div { background: var(--coral); }
+      .timer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 13px; color: var(--ink-soft); }
+      .stage { text-align: center; padding: 20px 0 4px; }
+      .stage .label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
+      .current-word {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; letter-spacing: .06em;
+        font-size: clamp(30px, 8vw, 44px); text-transform: uppercase; margin-top: 6px; overflow-wrap: anywhere;
+      }
+      .current-word .tail-letter { color: var(--accent); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+      .need-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+      .need-tile {
+        width: 58px; height: 66px; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+        display: grid; place-items: center; font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 34px;
+        border-bottom: 6px solid rgba(0,0,0,.25);
+      }
+      .need-text { font-size: 16px; color: var(--ink-soft); max-width: 24ch; text-align: left; line-height: 1.4; }
+      .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; min-height: 34px; }
+      .badge { border-radius: 99px; padding: 7px 14px; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+      .badge.gold { background: var(--gold-bg); color: var(--gold); border: 1px solid var(--gold); }
+      .badge.theme { background: var(--coral-bg); color: var(--coral); border: 1px solid var(--coral); }
+      .entry { display: flex; gap: 10px; margin-top: 18px; }
+      .entry input {
+        flex: 1 1 auto; min-width: 0; font-family: "IBM Plex Mono", monospace; font-weight: 700;
+        font-size: 22px; text-transform: uppercase; letter-spacing: .05em;
+        padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line);
+        background: var(--surface); color: var(--ink); outline: none;
+      }
+      .entry input:focus { border-color: var(--accent); }
+      .entry input.err { border-color: var(--coral); animation: shake .35s ease; }
+      .entry .btn { flex: 0 0 auto; }
+      @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+      .feedback { min-height: 30px; text-align: center; margin-top: 12px; font-weight: 700; font-size: 16px; }
+      .feedback.good { color: var(--accent); }
+      .feedback.bad { color: var(--coral); }
+      .feedback .pts { font-family: "IBM Plex Mono", monospace; }
+      .tools { display: flex; gap: 10px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+      .hint-line { text-align: center; margin-top: 10px; font-family: "IBM Plex Mono", monospace; font-size: 16px; color: var(--gold); font-weight: 700; min-height: 24px; letter-spacing: .12em; }
+      .trail-card { margin-top: 20px; }
+      .trail { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+      .chip {
+        font-family: "IBM Plex Mono", monospace; font-size: 13.5px; font-weight: 600; text-transform: uppercase;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px;
+      }
+      .chip.fresh { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); animation: pop .3s ease; }
+      .chip .arr { color: var(--ink-soft); margin-right: 6px; }
+      @keyframes pop { 0%{transform:scale(.7)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
+      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .topbar .btn-ghost { min-height: 44px; }
+      .burst { position: relative; }
+      .particle {
+        position: absolute; width: 9px; height: 9px; border-radius: 3px; pointer-events: none; z-index: 5;
+        animation: fly .8s ease-out forwards;
+      }
+      @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
+
+      /* ---------- Game over ---------- */
+      .over-hero { text-align: center; padding-top: 22px; }
+      .over-hero h2 { font-size: clamp(30px, 8vw, 44px); font-weight: 800; }
+      .final-score { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: clamp(52px, 14vw, 76px); color: var(--accent); line-height: 1.1; }
+      .over-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+      .over-stats .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; }
+      .over-stats .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 26px; }
+      .over-stats .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-top: 3px; }
+      .verdict { text-align: center; color: var(--ink-soft); font-size: 16px; line-height: 1.5; margin-top: 14px; }
+      footer { text-align: center; color: var(--ink-soft); font-size: 13px; margin-top: 30px; line-height: 1.6; }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation-duration: .001s !important; transition-duration: .001s !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ============ START ============ -->
+      <section id="screen-start">
+        <div class="masthead">
+          <div class="logo-tiles" aria-hidden="true">
+            <span>W</span><span>O</span><span>R</span><span>D</span><span class="tail">→</span><span>T</span><span>A</span><span>I</span><span>L</span>
+          </div>
+          <h1>Word <em>Tail</em></h1>
+          <p class="tagline">The chain game where every word's tail starts the next word. Keep the chain alive, chase the golden letter, and don't let the clock eat you.</p>
+        </div>
+
+        <div class="card">
+          <h2>How to play</h2>
+          <ul class="rules">
+            <li><span class="n">1</span><span><b>Follow the tail.</b> Your word must start with the <b>last letter</b> of the word before it. No repeats, minimum 3 letters.</span></li>
+            <li><span class="n">2</span><span><b>Beat the clock.</b> Each link gets its own countdown — and it shrinks the longer your chain grows. A good word buys you a fresh clock, not extra time.</span></li>
+            <li><span class="n">3</span><span><b>Chase the <span class="gold-dot">golden letter</span>.</b> Sneak it anywhere into your word for <b>+25</b>. Every 5th link is a <b>theme round</b> — match the theme for <b>+50</b>.</span></li>
+            <li><span class="n">4</span><span><b>Build your combo.</b> Three clean links in a row doubles your points, six triples them, nine quadruples them. One bad word resets it.</span></li>
+          </ul>
+          <div class="example" aria-label="Example chain">
+            APPL<span class="hl">E</span> → <span class="hl">E</span>LEPHAN<span class="hl">T</span> → <span class="hl">T</span>IGE<span class="hl">R</span> → <span class="hl">R</span>OCKET → …
+          </div>
+          <button class="btn btn-primary" id="btn-start" type="button">Start the chain</button>
+        </div>
+        <footer>One clock. One chain. How long can you keep it alive?</footer>
+      </section>
+
+      <!-- ============ GAME ============ -->
+      <section id="screen-game" hidden>
+        <div class="topbar">
+          <button class="btn btn-ghost btn-small" id="btn-quit" type="button">← Quit</button>
+          <button class="btn btn-ghost btn-small" id="btn-sound" type="button" aria-pressed="true">Sound: On</button>
+        </div>
+
+        <div class="hud">
+          <div class="stat"><div class="v" id="hud-score">0</div><div class="k">Score</div></div>
+          <div class="stat"><div class="v" id="hud-chain">0</div><div class="k">Chain links</div></div>
+          <div class="stat" id="hud-combo-box"><div class="v" id="hud-combo">×1</div><div class="k">Combo</div></div>
+        </div>
+
+        <div class="timerbar" id="timerbar"><div id="timerfill"></div></div>
+        <div class="timer-row">
+          <span id="timer-text" class="mono">15.0s</span>
+          <span id="pace-note">The clock shrinks as your chain grows</span>
+        </div>
+
+        <div class="stage burst" id="stage">
+          <div class="label">The chain so far ends with</div>
+          <div class="current-word" id="current-word">APPLE</div>
+          <div class="need-row">
+            <div class="need-tile" id="need-tile">E</div>
+            <div class="need-text">Your next word must start with this letter.</div>
+          </div>
+          <div class="badges">
+            <span class="badge gold" id="badge-gold">★ Golden letter: <span class="mono" id="gold-letter">M</span> · +25</span>
+            <span class="badge theme" id="badge-theme" hidden>Theme round: <span id="theme-name">Animals</span> · +50</span>
+          </div>
+        </div>
+
+        <form class="entry" id="entry-form" autocomplete="off">
+          <input id="word-input" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="TYPE A WORD" aria-label="Your next word" />
+          <button class="btn btn-primary" id="btn-submit" type="submit" style="margin-top:0; width:auto;">Link it</button>
+        </form>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="hint-line" id="hint-line" aria-live="polite"></div>
+
+        <div class="tools">
+          <button class="btn btn-ghost" id="btn-hint" type="button">Hint (−25 pts) · <span id="hints-left">3</span> left</button>
+          <button class="btn btn-ghost" id="btn-skip" type="button">New letter · <span id="skips-left">2</span> left</button>
+        </div>
+
+        <div class="card trail-card">
+          <h2>Your chain</h2>
+          <div class="trail" id="trail"></div>
+        </div>
+      </section>
+
+      <!-- ============ GAME OVER ============ -->
+      <section id="screen-over" hidden>
+        <div class="over-hero">
+          <div class="label" style="font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); font-weight:700;">The clock wins this time</div>
+          <h2>Chain broken</h2>
+          <div class="final-score" id="final-score">0</div>
+          <p class="verdict" id="verdict"></p>
+        </div>
+        <div class="over-stats">
+          <div class="stat"><div class="v" id="over-chain">0</div><div class="k">Chain links</div></div>
+          <div class="stat"><div class="v" id="over-combo">×1</div><div class="k">Best combo</div></div>
+          <div class="stat"><div class="v" id="over-longest">—</div><div class="k">Longest word</div></div>
+          <div class="stat"><div class="v" id="over-themes">0</div><div class="k">Theme bonuses</div></div>
+        </div>
+        <div class="card trail-card">
+          <h2>Your chain</h2>
+          <div class="trail" id="trail-final"></div>
+        </div>
+        <button class="btn btn-primary" id="btn-again" type="button">Play again</button>
+        <button class="btn btn-ghost" id="btn-menu" type="button" style="width:100%; margin-top:10px;">Back to rules</button>
+      </section>
+
+    </main>
+    <script>
+    "use strict";
+    /* ================= Dictionary =================
+       A curated list of common English words. Theme sets are merged into
+       the dictionary, so every theme word is always a legal play. */
+    var GENERAL = [
+      "ability able about above abroad absent absorb abstract absurd accent accept access accident accompany account accuse achieve acid acknowledge acquire across action active activity actor actress actual adapt address admire admit adopt advance advantage adventure advice affair affect afraid after afternoon again age agency agent agree agreement ahead aid aim air airport alarm album alcohol alert alike alive alley allow almost alone aloud alpha already also alter always amazing ambulance amount amuse analysis ancient anger angle angry animal ankle announce annual another answer antique anxiety apart apartment apologize apology apparent appeal appear apple application appointment appreciate approach appropriate april arch area argue arise armed army around arrange arrest arrive arrow art article artificial artist ashamed ask asleep aspect assess asset assist associate assume athlete atmosphere attach attack attempt attend attention attitude attract audience august aunt author automatic autumn available average avoid awake award aware awful awkward baby back background backpack backward badge bag bake balance ball balloon bamboo banana band bank bar bare bargain barn barrier base basic basket bath battery battle bay beach beam bean bear beard beast beat beauty become bed bee beef beer before behave behind belief bell belong below belt bench bend benefit berry beside best better beyond bicycle bid big bike bill billion biology bird birth bit bite black blade blame blank blanket blast blend blind block blood blow blue board boat body boil bold bolt bomb bond bone book boost boot border boring born borrow boss both bother bottle bottom bounce box boy brain branch brave bread break breakfast breath breeze brick bridge brief bright bring broad broken brother brow brush bubble bucket budget bug build bullet bunch burden burn burst bury bus bush business busy but butter button buy buyer by cable cage cake calculate calendar calm camera camp campaign campus can canal cancel cancer candidate candle cap capital captain car card care career careful carpet carry cart case cash cast castle cat catch cattle cause cave ceiling celebrate cell cent center century ceremony certain chain chair champion chance change channel chaos chapter character charge charity chart chase cheap check cheese chef chemical chest chicken chief child choice choose church cinema circle citizen city civil claim class classic clean clear clerk clever click client climate climb clinic clock close cloth cloud club clue coach coast code coffee coin cold collect college color column comedy comfort company compare compete complain complete complex computer concentrate concept concert condition conference confidence confirm conflict connect conscious consider consist contact contain content contest context control conversation cook cool cooperate cope copy core corn corner correct cost cotton couch could council count county couple course court cousin cover cow crack craft crash crazy cream create credit crew crime crisis criteria critic crop cross crowd crucial cry cultural culture cup cure curious current curtain curve cushion custom cut cute cycle dad daily damage dance danger dark data date daughter day deal dear death debate debt decade decide decision declare decline deep deer defeat defend define degree delay deliver demand democracy dentist depart depend deposit depth describe desert deserve design desire desk despite detail detect determine develop device diagram diamond diary die diet differ difficult dig digital dimension dinner direct dirty discover discuss disease dish display distance distant ditch dive divide doctor document dog doll domain door double doubt dough down dozen draft drag drama draw dream dress drift drill drink drive drop drum dry duck due dull dust duty each eager ear early earn earth east easy eat echo economic edge edit education effect effort egg eight either elbow elder elect element elephant eleven elite else email embrace emerge emotion employ empty enable encounter end enemy energy engine english enhance enjoy enough enter entire entry environment equal equipment error escape especially essay essential establish estate estimate ethics even evening event every evidence evil exact exam example excellent except exchange excite excuse exercise exist exit expect expensive experience expert explain export express extend extra eye face fact factor fail fair faith fall false family famous fan fancy fantastic far farm fashion fast fat fate father fault favor fear feather feature february federal fee feed feel fellow fence festival few fiction field fierce fifteen fifth fight figure file fill film final finance find fine finger finish fire firm first fiscal fish fishing fit fitness fix flag flame flash flat flavor flee flight float flood floor flour flow fluent fluid fly focus fog fold folk follow food foot for force foreign forest forget fork form formal format former fort fortune forward found foundation fox fraction frame framework free freedom freeze frequent fresh friend frog from front frost fruit fuel full fun function fund fundamental funeral funny fur furniture further future gain galaxy gallery game gap garage garden garlic gas gather gay gear gender general generation genius genre gentle gentleman geography gesture get ghost giant gift gifted girl give glad glance glass global glove goal goat god gold golf good government governor grab grace grade grain grand grant grape graph grasp grass grateful gray great green greet grid grief grin grip grocery ground group grow growth guarantee guard guess guest guide guilty guitar gun guy habit habitat hair half hall hand handle hang happen happy hard hardly harm harvest hat hate have hazard he head headline health hear heart heat heavy heel height helicopter hell hello helmet help helpful hen hero herself hesitate hey hidden hide high highlight highway hill himself hint hire his history hit hockey hold hole holiday holy home honest honor hope horizon horn horrible horse hospital host hot hotel hour house household however huge human humor hunt hurry hurt husband ice icon idea identify identity ignore illegal ill illness image imagine immediate immigrant impact implement important impose improve incentive incident include income increase index indicate individual industrial industry infant infection inflation influence inform ingredient initial injury inner innocent input insect inside insight insist inspire install instance instead instrument insurance intellectual intelligence intend intense interaction interest internal international internet interpret interrupt interview into introduce invent invest investigate invite involve iron island issue item itself jacket january japanese jazz jeans jet jewel job join joint joke journal journey joy judge juice jump june junior just justice keep key kick kid kill kind king kiss kitchen knee knife knock know knowledge lab label labor lack ladder lady lake lamp land landscape language lap large largely laser last late later laugh launch laundry law lawsuit layer lay lazy lead leader leaf league lean learn leather leave lecture left leg legal legend leisure lemon lend length lens less lesson let letter level liability liberal library license lie life lifestyle lifetime lift light like likely limit line link lion lip liquid list listen literature little live load loan lobby local locate lock log logic lonely long look loose lose loss lot loud love lovely lover low lower luck lucky luggage lunch lung luxury machine mad magazine magic mail main major make male mall man manage manner many map march margin marine mark market marriage married mask mass master match material math matter may maybe mayor meal mean meanwhile measure meat media medical medicine medium meet member memory mental mention menu mere merely mess metal method mexican middle might mild mile military milk mill mind mine minimum minor minute miracle mirror miss mission mistake mix mode model modern modest modify mom moment money monitor month mood moon moral more morning mortgage most mother motion motor mount mouse mouth move movie much multiple murder muscle museum music must mutual my myself mysterious nail name narrow nation native natural nature near nearby nearly neck need negative negotiate neighbor neighborhood neither nerve nervous nest net network neutral never new news newspaper next nice night no noble nobody noise none nonsense nor normal north nose not note nothing notice novel now nuclear number numerous nurse nut object objective obligation observe obtain obvious occasion occupy occur ocean odd of off offer office officer often oil ok old olympic on once one onion online only onto open operate opinion opponent opportunity oppose option or orange order ordinary organic organize orientation origin other otherwise ought our ourselves out outcome outer output outside oven over overall owe own owner pace pack package page pain paint pair palace pale panel panic pants paper parade parent park part participant participate particular partly partner pass passage passenger passion past patch path patient pattern pause pay peace peach peak peanut peer pen penalty pencil people pepper per perfect perform perhaps period permanent permit person personal perspective persuade pet phase phenomenon philosophy phone photo phrase physical piano pick picture pie piece pig pike pile pilot pink pipe pitch place plain plan plane planet plant plastic plate platform play player please pleasure plenty plot plus pocket poem poet point police policy political poll pollution pool poor pop popular population pork port pose position positive possess possibility post pot potato potential pound pour powder power practical practice pray precise predict prefer pregnancy pregnant preparation prepare presence present president press pressure pretend pretty prevent price pride priest primarily primary prime prince print prior prison private prize probably problem procedure proceed process produce profession professor profile profit program progress project promise promote proof proper property proposal prospect protect proud prove provide psychology public publication publish pull pulse pump punishment pupil purchase pure purple purpose pursue push put puzzle qualify quality quarter queen question quick quiet quit quite quote race racial radio rail rain raise range rank rapid rare rate rather reach react read ready real realize rear reason rebel recall receive recent recognize record recover reduce refer reflect reform refuse region register regular regulate reject relate relation relative relax release relevant relief religion rely remain remember remind remove rent repair repeat replace reply report represent republic request require research reservation resolve resort respect respond response responsibility rest restaurant restore restrict result resume retail retain retirement return union revenue review revolution reward rice rich ride rifle right ring riot rise risk river road roar roast robot rock rocket role roll roof rookie room root rope rough roughly round route routine row rub rude rule rum run rural rush sad safe sail salad salary sale salt same sample sanction sand satisfaction saturday save say scale scan scandal scare scenario schedule scheme scholar school science scientific scientist scope score scratch screen script sea search season seat second secret section sector security seed seek seem segment seize select self sell seminar senior sense sensitive separate sequence serious series serve service session set settle settlement seven several severe sex shade shake shall shape share sharp sheep sheet shelf shell shift shine ship shirt shock shoe shoot shop shore short shot should shoulder shout show shower shut shy sick side sigh sign signal significance significant silence silk silly silver similar simple since sing single sir sister sit site situation six size ski skill skin skirt sky slave sleep slice slide slight slim slip slope slow small smart smile smoke smooth snake snap snow so soccer social society sock sodium soft software soil solar soldier solid solution solve some son song soon sophisticated sorry sort soul sound soup source south southern space spare speak special species specific speed spell spend sphere spin spirit spiritual split spokesman sponsor spoon sport spot spread spring square squeeze stability stable staff stage stair stamp stand star start state statement station status stay steady steak steal steel stem step stick still stir stock stomach stone stop store storm story straight strange strategy stream street strength stress stretch strike string strip stroke strong structure struggle student studio study stuff style subject submit substance succeed such sudden suffer sugar suggest suicide suit sum summary summer super supply support suppose supreme sure surface surgery surprise surrounding survey survive suspect sustain swap swear sweat sweet swim swing symbol symptom system table tackle tail take tale talent talk tank tap tape target task taste tax tea teach team tear technical technology teenager telephone telescope tell temperature temple temporary ten tend tennis tension tent term terrible territory terror test text than thank that the theater their theme themselves then theory therapy therefore these thick thief thin thing think third thorough those though thought thousand threat three throat through throw thus ticket tide tie tight tile till time tin tiny tip tire title to tobacco today toe together tomato tomorrow tone tongue tonight too tool tooth top topic toss total tough tour toward towel tower town toy trace track trade tradition traffic trail train transfer transform transition translate transmit transport travel treat tree trend trial tribe trick trip troop trouble truck true truly trust truth try tube tuition tumble tuna tunnel turn twelve twenty twice twin two typical ugly ultimately unable uncle under undergo uniform unique unit united universe unknown unless unlike unlikely until unusual up upon upper urban urge us use used useful user usual utility vacation valley value van variable variety various vary vast vehicle venture verdict versus very vessel veteran via victim victory view village violate violence violent virtually virus visible vision visit visual vital voice volcano volume volunteer vote voter vs vulnerable wage waist wait wake walk wall want war warehouse warm warn wash waste watch water wave way we wealth weapon wear weather web website wedding week weigh weird welcome welfare well west western wet whale what whatever wheat wheel when whenever where whereas whether which while whisper white who whole whom whose why wide wife wild will win wind window wine wing winner winter wipe wire wisdom wise wish with withdraw within without witness wolf woman wonder wood wooden word work worker world worried worry worth would wound wrap wrist write wrong yard yeah year yell yellow yes yet yield you young your yourself youth zone zoo"
+    ];
+
+    var CATEGORIES = {
+      "Animals": "dog cat elephant tiger lion zebra giraffe monkey panda rabbit turtle eagle owl shark whale dolphin octopus butterfly bee ant spider snake frog horse cow pig sheep goat deer bear wolf fox kangaroo penguin ostrich camel cheetah leopard hippo rhino squirrel raccoon beaver otter moose buffalo crocodile gorilla donkey mule ox yak llama alpaca hyena jaguar panther puma lynx coyote badger weasel ferret mole bat rat mouse hamster hedgehog skunk sloth koala kiwi emu peacock flamingo pelican seagull pigeon sparrow robin falcon hawk raven crow swan goose duck chicken turkey lizard toad newt gecko cobra viper python salmon trout bass cod tuna herring sardine anchovy squid jellyfish starfish seahorse lobster crab shrimp oyster clam snail slug worm beetle cricket grasshopper firefly ladybug dragonfly moth wasp hornet termite flea tick mite",
+      "Food & Drink": "pizza pasta burger salad soup bread butter cheese milk egg rice noodle taco burrito sushi steak bacon sausage ham sandwich pancake waffle muffin bagel croissant donut cookie cake pie chocolate candy honey jam jelly peanut walnut cashew banana orange grape lemon lime mango peach pear plum cherry berry melon kiwi pineapple coconut apricot fig date olive tomato potato carrot onion garlic pepper cucumber lettuce spinach broccoli cabbage mushroom corn pea bean lentil tofu yogurt cream pudding custard coffee tea juice soda water wine beer milkshake smoothie porridge oatmeal cereal popcorn pretzel cracker biscuit brownie cupcake tiramisu lasagna spaghetti risotto curry stew roast grill toast omelette quiche fondue kebab satay dumpling springroll nachos salsa guacamole hummus pesto gravy syrup ketchup mustard vinegar sugar salt flour yeast vanilla cinnamon ginger basil oregano thyme rosemary mint parsley dill chive sage",
+      "Nature": "tree flower grass leaf river lake ocean sea mountain valley forest desert island beach cliff cave volcano glacier waterfall rainbow thunder lightning storm cloud rain snow wind sun moon star planet comet asteroid meadow jungle savanna tundra canyon reef lagoon bay coast shore dune oasis spring autumn winter summer garden park field hill rock stone sand soil mud pond swamp marsh prairie plateau peninsula delta fjord geyser hot spring tide wave current breeze frost dew fog mist hail sleet monsoon hurricane tornado cyclone earthquake avalanche landslide erosion sediment mineral crystal gem diamond ruby emerald sapphire pearl opal jade amber coral ivory silk wool cotton linen bamboo oak pine maple birch cedar willow elm ash poplar palm fern moss algae seaweed kelp cactus rose tulip daisy sunflower lavender lilac orchid jasmine lotus iris violet daffodil poppy marigold sunflower",
+      "Jobs": "doctor nurse teacher chef cook baker farmer driver pilot sailor soldier police artist actor singer dancer writer poet painter engineer scientist lawyer judge farmer guard tailor carpenter plumber electrician mechanic dentist surgeon therapist pharmacist vet librarian journalist photographer designer architect developer programmer analyst manager director officer clerk cashier waiter waitress bartender barber hairdresser cleaner janitor miner builder welder smith jeweler potter weaver sculptor musician composer conductor violinist pianist guitarist drummer trumpeter flutist cellist harpist dancer choreographer director producer editor publisher printer binder bookseller grocer butcher fishmonger florist gardener landscaper ranger lifeguard firefighter paramedic detective inspector captain lieutenant colonel general admiral sergeant corporal private mayor governor senator minister president ambassador consul diplomat clerk secretary treasurer auditor accountant banker broker trader investor entrepreneur founder partner owner boss employee worker laborer volunteer intern apprentice trainee assistant deputy chief head lead senior junior",
+      "Sports": "soccer football tennis golf hockey rugby boxing wrestling swimming running cycling skiing skating surfing diving rowing sailing fishing hunting archery fencing judo karate baseball basketball volleyball badminton squash cricket bowling darts snooker climbing hiking camping jogging sprint marathon gymnastics yoga pilates aerobics zumba crossfit weightlifting powerlifting bodybuilding triathlon pentathlon decathlon biathlon luge bobsled skeleton curling lacrosse handball waterpolo softball rounders netball korfball dodgeball frisbee skateboarding rollerblading parkour orienteering geocaching angling kayaking canoeing rafting paddleboarding windsurfing kitesurfing paragliding skydiving bungee mountaineering caving spelunking",
+      "Colors": "red blue green yellow orange purple pink brown black white gray grey gold silver bronze copper ivory beige turquoise magenta cyan violet indigo scarlet crimson azure emerald ruby sapphire amber coral peach lavender lilac maroon navy teal olive khaki tan cream charcoal graphite slate pearl opal jade mint lemon lime cherry rose plum mauve taupe fuchsia aqua sky royal pastel neon metallic",
+      "Places": "paris london tokyo jakarta bali singapore malaysia thailand vietnam japan china india australia america canada mexico brazil france spain italy germany egypt kenya norway sweden finland denmark poland greece turkey russia korea indonesia beach school hospital museum library market temple church mosque castle palace village city town farm zoo park theater cinema bakery cafe hotel office station airport harbor bridge tower prison garden kitchen bedroom bathroom garage attic basement balcony terrace patio yard porch hall corridor stairs elevator door window wall roof floor ceiling corner center middle north south east west left right front back top bottom inside outside above below near far here there everywhere somewhere anywhere nowhere home abroad downtown uptown suburb countryside seaside lakeside riverside mountainside hillside roadside wayside fireside bedside poolside courtside ringside trackside dockside quayside",
+      "Technology": "computer laptop phone tablet camera robot internet website email software hardware keyboard mouse screen battery charger cable wifi router server data cloud code program app game video audio digital electronic machine engine motor wheel gear circuit sensor laser satellite drone printer scanner speaker headphone microphone monitor display touchpad trackball joystick webcam projector television radio fridge oven microwave washer dryer vacuum blender toaster kettle iron fan heater cooler lamp bulb switch plug socket antenna radar sonar gps compass telescope microscope calculator clock watch timer alarm bell horn siren"
+    };
+
+    var DICT = new Set();
+    GENERAL.forEach(function (chunk) {
+      chunk.split(/\s+/).forEach(function (w) { if (w) DICT.add(w); });
+    });
+    Object.keys(CATEGORIES).forEach(function (name) {
+      CATEGORIES[name].split(/\s+/).forEach(function (w) { if (w) DICT.add(w); });
+    });
+    var THEME_SETS = {};
+    Object.keys(CATEGORIES).forEach(function (name) {
+      THEME_SETS[name] = new Set(CATEGORIES[name].split(/\s+/));
+    });
+    var BY_LETTER = {};
+    DICT.forEach(function (w) {
+      var L = w.charAt(0);
+      if (!BY_LETTER[L]) BY_LETTER[L] = [];
+      BY_LETTER[L].push(w);
+    });
+    var RARE = { j: 1, q: 1, x: 1, z: 1, k: 1, v: 1 };
+    var STARTERS = ["apple", "planet", "orange", "guitar", "rocket", "banana", "castle", "window", "garden", "puzzle", "ocean", "tiger", "lemon", "bridge", "candle", "forest", "silver", "market", "sunset", "velvet"];
+    var GOLD_POOL = "bcdfghklmnprstwz";
+
+    /* ================= Game state ================= */
+    var $ = function (id) { return document.getElementById(id); };
+    var state = null;
+    var timerId = null;
+    var soundOn = true;
+    var audioCtx = null;
+
+    function beep(freqA, freqB, dur, type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var t = audioCtx.currentTime;
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(freqA, t);
+        if (freqB) o.frequency.exponentialRampToValueAtTime(freqB, t + dur);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur);
+      } catch (e) { /* sound is decoration only */ }
+    }
+    function sndGood() { beep(620, 940, 0.14, "sine"); }
+    function sndGreat() { beep(520, 1040, 0.22, "triangle"); setTimeout(function () { beep(780, 1240, 0.2, "triangle"); }, 90); }
+    function sndBad() { beep(180, 110, 0.22, "sawtooth"); }
+    function sndTick() { beep(980, 980, 0.05, "square"); }
+
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function timeForLink(links) { return Math.max(6, 15 - links * 0.35); }
+
+    function newGame() {
+      var starter = rand(STARTERS);
+      state = {
+        score: 0, links: 0, streak: 0, bestCombo: 1, themes: 0,
+        current: starter, used: new Set([starter]),
+        chain: [starter], longest: starter,
+        hints: 3, skips: 2, over: false,
+        need: starter.charAt(starter.length - 1),
+        gold: "", theme: null, timeLeft: 0, timeMax: 0, lastTickSec: -1
+      };
+      setupTurn(true);
+      show("screen-game");
+      renderAll(true);
+      startTimer();
+      $("word-input").value = "";
+      $("word-input").focus();
+    }
+
+    function setupTurn(first) {
+      // Golden letter: pick one that appears in at least a few candidate words.
+      var cands = BY_LETTER[state.need] || [];
+      var counts = {};
+      cands.forEach(function (w) {
+        if (state.used.has(w)) return;
+        for (var i = 1; i < w.length; i++) {
+          var ch = w.charAt(i);
+          if (GOLD_POOL.indexOf(ch) >= 0) counts[ch] = (counts[ch] || 0) + 1;
+        }
+      });
+      var best = Object.keys(counts).filter(function (ch) { return counts[ch] >= 3; });
+      state.gold = best.length ? rand(best) : rand(GOLD_POOL.split(""));
+      // Theme round every 5th link (the 5th, 10th, 15th… word you play).
+      var nextLink = state.links + 1;
+      if (nextLink % 5 === 0) {
+        var names = Object.keys(THEME_SETS).filter(function (n) { return n !== state.theme; });
+        state.theme = rand(names);
+      } else {
+        state.theme = null;
+      }
+      state.timeMax = timeForLink(state.links);
+      state.timeLeft = state.timeMax;
+      state.lastTickSec = -1;
+      $("hint-line").textContent = "";
+    }
+
+    function comboMult() { return Math.min(4, 1 + Math.floor(state.streak / 3)); }
+
+    function renderAll(fresh) {
+      $("hud-score").textContent = state.score;
+      $("hud-chain").textContent = state.links;
+      var m = comboMult();
+      $("hud-combo").textContent = "×" + m;
+      $("hud-combo-box").className = "stat" + (m > 1 ? " combo-hot" : "");
+      var w = state.current;
+      $("current-word").innerHTML = escapeHtml(w.slice(0, -1).toUpperCase()) +
+        '<span class="tail-letter">' + escapeHtml(w.charAt(w.length - 1).toUpperCase()) + "</span>";
+      $("need-tile").textContent = state.need.toUpperCase();
+      $("gold-letter").textContent = state.gold.toUpperCase();
+      if (state.theme) {
+        $("badge-theme").hidden = false;
+        $("theme-name").textContent = state.theme;
+      } else {
+        $("badge-theme").hidden = true;
+      }
+      $("hints-left").textContent = state.hints;
+      $("skips-left").textContent = state.skips;
+      $("btn-hint").disabled = state.hints <= 0;
+      $("btn-skip").disabled = state.skips <= 0;
+      renderTrail($("trail"), fresh);
+      updateTimerUI();
+    }
+
+    function renderTrail(el, fresh) {
+      el.innerHTML = "";
+      state.chain.forEach(function (w, i) {
+        var c = document.createElement("span");
+        c.className = "chip" + (fresh === false && i === state.chain.length - 1 && i > 0 ? " fresh" : "");
+        if (i > 0) { var a = document.createElement("span"); a.className = "arr"; a.textContent = "→"; c.appendChild(a); }
+        c.appendChild(document.createTextNode(w));
+        el.appendChild(c);
+      });
+    }
+
+    function updateTimerUI() {
+      var pct = Math.max(0, (state.timeLeft / state.timeMax) * 100);
+      $("timerfill").style.width = pct + "%";
+      $("timerbar").className = "timerbar" + (state.timeLeft <= 3.05 ? " low" : "");
+      $("timer-text").textContent = Math.max(0, state.timeLeft).toFixed(1) + "s";
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerId = setInterval(function () {
+        if (!state || state.over) return;
+        state.timeLeft -= 0.1;
+        var sec = Math.ceil(state.timeLeft);
+        if (state.timeLeft <= 3.05 && sec !== state.lastTickSec && state.timeLeft > 0) {
+          state.lastTickSec = sec; sndTick();
+        }
+        if (state.timeLeft <= 0) { state.timeLeft = 0; updateTimerUI(); endGame(); return; }
+        updateTimerUI();
+      }, 100);
+    }
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+    function setFeedback(html, cls) {
+      var f = $("feedback");
+      f.className = "feedback" + (cls ? " " + cls : "");
+      f.innerHTML = html;
+    }
+
+    function reject(msg) {
+      sndBad();
+      state.streak = 0;
+      setFeedback(msg, "bad");
+      var inp = $("word-input");
+      inp.classList.remove("err"); void inp.offsetWidth; inp.classList.add("err");
+      $("hud-combo").textContent = "×1";
+      $("hud-combo-box").className = "stat";
+      inp.select();
+    }
+
+    function submitWord(raw) {
+      if (!state || state.over) return;
+      var w = (raw || "").toLowerCase().replace(/[^a-z]/g, "");
+      var inp = $("word-input");
+      if (!w) { reject("Type a word first."); return; }
+      if (w.length < 3) { reject("Too short — words need at least 3 letters."); return; }
+      if (w.charAt(0) !== state.need) {
+        reject("“" + escapeHtml(w.toUpperCase()) + "” must start with " + state.need.toUpperCase() + ".");
+        return;
+      }
+      if (state.used.has(w)) { reject("“" + escapeHtml(w.toUpperCase()) + "” is already in the chain."); return; }
+      if (!DICT.has(w)) { reject("“" + escapeHtml(w.toUpperCase()) + "” isn't in the word list. Try another."); return; }
+
+      // ---- scoring ----
+      var base = w.length * 10;
+      var rareBonus = 0;
+      for (var i = 0; i < w.length; i++) if (RARE[w.charAt(i)]) rareBonus += 15;
+      var goldBonus = w.indexOf(state.gold) > 0 ? 25 : 0;
+      var themeBonus = (state.theme && THEME_SETS[state.theme].has(w)) ? 50 : 0;
+      state.streak += 1;
+      var mult = comboMult();
+      if (mult > state.bestCombo) state.bestCombo = mult;
+      var gained = (base + rareBonus + goldBonus + themeBonus) * mult;
+      state.score += gained;
+      state.links += 1;
+      if (themeBonus) state.themes += 1;
+      state.used.add(w);
+      state.chain.push(w);
+      if (w.length > state.longest.length) state.longest = w;
+      state.current = w;
+      state.need = w.charAt(w.length - 1);
+
+      var bits = [];
+      bits.push('<span class="pts">+' + gained + "</span>");
+      if (mult > 1) bits.push("combo ×" + mult);
+      if (goldBonus) bits.push("golden " + state.gold.toUpperCase());
+      if (themeBonus) bits.push("theme match");
+      if (rareBonus) bits.push("rare letters");
+      setFeedback(bits.join(" · "), "good");
+      if (goldBonus || themeBonus) { sndGreat(); burst(); } else { sndGood(); }
+
+      inp.value = "";
+      setupTurn(false);
+      renderAll(false);
+      inp.focus();
+    }
+
+    function burst() {
+      var stage = $("stage");
+      var colors = ["#f2a007", "#0c7a5f", "#d9481f", "#ffb627"];
+      for (var i = 0; i < 14; i++) {
+        var p = document.createElement("span");
+        p.className = "particle";
+        p.style.background = colors[i % colors.length];
+        p.style.left = "50%"; p.style.top = "30px";
+        p.style.setProperty("--dx", (Math.random() * 260 - 130) + "px");
+        p.style.setProperty("--dy", (Math.random() * 130 - 50) + "px");
+        stage.appendChild(p);
+        (function (el) { setTimeout(function () { el.remove(); }, 850); })(p);
+      }
+    }
+
+    function useHint() {
+      if (!state || state.over || state.hints <= 0) return;
+      var pool = (BY_LETTER[state.need] || []).filter(function (w) { return !state.used.has(w); });
+      if (!pool.length) { setFeedback("No words left for that letter — use a new letter.", "bad"); return; }
+      var pickWord = null;
+      if (state.theme) {
+        var themed = pool.filter(function (w) { return THEME_SETS[state.theme].has(w); });
+        if (themed.length) pickWord = rand(themed);
+      }
+      if (!pickWord) pickWord = rand(pool);
+      state.hints -= 1;
+      state.score = Math.max(0, state.score - 25);
+      var shown = pickWord.slice(0, Math.min(3, pickWord.length - 1)).toUpperCase();
+      var blanks = "";
+      for (var i = shown.length; i < pickWord.length; i++) blanks += " _";
+      $("hint-line").textContent = "Try: " + shown + blanks + "  (" + pickWord.length + " letters)";
+      renderAll(false);
+      $("word-input").focus();
+      beep(440, 660, 0.12, "sine");
+    }
+
+    function useSkip() {
+      if (!state || state.over || state.skips <= 0) return;
+      var letters = Object.keys(BY_LETTER).filter(function (L) {
+        return L !== state.need && BY_LETTER[L].some(function (w) { return !state.used.has(w); });
+      });
+      if (!letters.length) return;
+      state.skips -= 1;
+      state.need = rand(letters);
+      state.timeMax = timeForLink(state.links);
+      state.timeLeft = Math.max(state.timeLeft, state.timeMax * 0.7);
+      setFeedback("New starting letter: " + state.need.toUpperCase() + ". The chain word stays — only the letter changes.", "good");
+      $("hint-line").textContent = "";
+      // Recompute the golden letter for the new starting letter, keep theme as-is.
+      var keepTheme = state.theme;
+      var keepTime = state.timeLeft, keepMax = state.timeMax;
+      setupTurn(false);
+      state.theme = keepTheme;
+      state.timeLeft = keepTime; state.timeMax = keepMax;
+      renderAll(false);
+      $("word-input").focus();
+    }
+
+    function endGame() {
+      if (!state || state.over) return;
+      state.over = true;
+      stopTimer();
+      sndBad();
+      setTimeout(function () { beep(392, 392, 0.15, "triangle"); }, 160);
+      setTimeout(function () { beep(330, 330, 0.15, "triangle"); }, 340);
+      setTimeout(function () { beep(262, 262, 0.3, "triangle"); }, 520);
+      $("final-score").textContent = state.score;
+      $("over-chain").textContent = state.links;
+      $("over-combo").textContent = "×" + state.bestCombo;
+      $("over-longest").textContent = state.longest.toUpperCase();
+      $("over-themes").textContent = state.themes;
+      var v;
+      if (state.links >= 25) v = "A 25-link chain. Genuinely impressive — the dictionary was sweating.";
+      else if (state.links >= 15) v = "15+ links is a serious chain. One more run could beat it.";
+      else if (state.links >= 8) v = "A solid chain. Watch for golden letters and theme rounds to push the score higher.";
+      else if (state.links >= 3) v = "The chain is warming up. Short, safe words keep it alive — save the fancy ones for golden letters.";
+      else v = "Short chain, long lesson: grab any word that fits the letter, then get fancy later.";
+      $("verdict").textContent = v;
+      renderTrail($("trail-final"), true);
+      show("screen-over");
+    }
+
+    function show(id) {
+      ["screen-start", "screen-game", "screen-over"].forEach(function (s) { $(s).hidden = s !== id; });
+      window.scrollTo(0, 0);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    /* ================= Wiring ================= */
+    $("btn-start").addEventListener("click", function () { beep(520, 780, 0.12, "sine"); newGame(); });
+    $("btn-again").addEventListener("click", function () { newGame(); });
+    $("btn-menu").addEventListener("click", function () { stopTimer(); show("screen-start"); });
+    $("btn-quit").addEventListener("click", function () { stopTimer(); if (state) state.over = true; show("screen-start"); });
+    $("btn-sound").addEventListener("click", function () {
+      soundOn = !soundOn;
+      this.textContent = "Sound: " + (soundOn ? "On" : "Off");
+      this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      if (soundOn) sndGood();
+    });
+    $("entry-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      submitWord($("word-input").value);
+    });
+    $("btn-hint").addEventListener("click", useHint);
+    $("btn-skip").addEventListener("click", useSkip);
+    </script>
+  </body>
+</html>
